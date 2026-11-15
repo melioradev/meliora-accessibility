@@ -1,11 +1,48 @@
 {
   "name": "meliora-accessibility",
   "version": "1.1.0",
-  "private": true,
-  "description": "A free, keyboard-first accessibility menu for any website. No dependencies.",
+  "description": "A free, keyboard-first accessibility menu for any website. Ten languages, light and dark themes, no dependencies, no tracking.",
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "accessibility-widget",
+    "accessibility-menu",
+    "wcag",
+    "rtl",
+    "i18n",
+    "dark-mode",
+    "hebrew",
+    "israel"
+  ],
+  "homepage": "https://melioradev.github.io/meliora-accessibility/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/melioradev/meliora-accessibility.git"
+  },
+  "bugs": {
+    "url": "https://github.com/melioradev/meliora-accessibility/issues"
+  },
+  "author": "Meliora Novotech Ltd (https://melioranovotech.com)",
   "license": "SEE LICENSE IN LICENSE",
+  "main": "dist/meliora-a11y.js",
+  "exports": {
+    ".": "./dist/meliora-a11y.js",
+    "./css": "./dist/meliora-a11y.css",
+    "./dist/*": "./dist/*",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "jsdelivr": "dist/meliora-a11y.js",
+  "unpkg": "dist/meliora-a11y.js",
+  "sideEffects": true,
+  "files": [
+    "dist/",
+    "src/",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check && node --check src/meliora-a11y-boot.js && node --check src/meliora-a11y-i18n.js && node --check src/meliora-a11y.js && node --check dist/meliora-a11y.js"
+    "check": "node scripts/build.mjs --check && node --check src/meliora-a11y-boot.js && node --check src/meliora-a11y-i18n.js && node --check src/meliora-a11y.js && node --check dist/meliora-a11y.js",
+    "prepublishOnly": "npm run check"
   }
 }

@@ -18,7 +18,8 @@
     if (Object.keys(urls).length) config.statementUrl = urls;
   }
   if (!('insertAfter' in config) && data.insertAfter) config.insertAfter = data.insertAfter;
-  if (data.css !== 'none' && script.src) {
+  // Only from the package's own file: bundled into a site's JavaScript, load dist/meliora-a11y.css yourself.
+  if (data.css !== 'none' && /meliora-a11y(\.min)?\.js($|[?#])/.test(script.src)) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = script.src.replace(/\.js(?=$|[?#])/, '.css'); // meliora-a11y.min.js → meliora-a11y.min.css

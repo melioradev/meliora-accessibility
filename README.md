@@ -10,6 +10,16 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/meliora-accessibility"><img src="https://img.shields.io/npm/v/meliora-accessibility?color=2557b4&label=npm" alt="npm version"></a>
+  <a href="https://bundlephobia.com/package/meliora-accessibility"><img src="https://img.shields.io/bundlephobia/minzip/meliora-accessibility?color=2557b4&label=min%2Bgzip" alt="Size, minified and gzipped"></a>
+  <img src="https://img.shields.io/badge/dependencies-0-2557b4" alt="No dependencies">
+</p>
+
+<p align="center">
+  <code>npm install meliora-accessibility</code>
+</p>
+
+<p align="center">
   <a href="https://melioradev.github.io/meliora-accessibility/"><strong>Live demo</strong></a> ·
   <a href="#install">Install</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
@@ -72,14 +82,36 @@ Visitors pick the language inside the menu; Hebrew and Arabic switch the menu to
 
 ## Install
 
-One line in your page's `<head>`, **without** `defer` (so saved settings apply before the first paint):
+```sh
+npm install meliora-accessibility
+```
+
+The package is one script and one stylesheet in `dist/`, with no dependencies. Use it whichever way suits your site:
+
+**1. As a script tag (any site).** Copy `node_modules/meliora-accessibility/dist/meliora-a11y.js` and `meliora-a11y.css` into the same folder of your site, and add one line to `<head>`, **without** `defer`, so saved settings apply before the first paint. The script loads the stylesheet next to it by itself:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/dist/meliora-a11y.min.js"
+<script src="/js/meliora-a11y.js" data-statement="/accessibility/" data-statement-he="/accessibility/he/"></script>
+```
+
+**2. With a bundler** (Vite, webpack, esbuild…). Import it at the top of your entry file:
+
+```js
+import 'meliora-accessibility';
+import 'meliora-accessibility/css';
+// Statement link: set window.MelioraA11yConfig in a module imported before these.
+```
+
+A bundle that loads as a module or with `defer` runs after the page is parsed, so saved settings such as high contrast apply a moment later than with the script tag.
+
+**3. From a CDN, without installing.** npm packages are on jsDelivr automatically:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/dist/meliora-a11y.min.js"
         data-statement="/accessibility/" data-statement-he="/accessibility/he/"></script>
 ```
 
-That's all: the file loads its own stylesheet from next to itself. The [demo page](https://melioradev.github.io/meliora-accessibility/#install) builds this line for you.
+The [demo page](https://melioradev.github.io/meliora-accessibility/#install) builds this line for you.
 
 | Attribute | What it sets |
 |---|---|
@@ -88,15 +120,15 @@ That's all: the file loads its own stylesheet from next to itself. The [demo pag
 | `data-insert-after` | CSS selector to place the button after in the DOM (default: right after your skip link). |
 | `data-css="none"` | Don't load the stylesheet; include `dist/meliora-a11y.css` yourself. |
 
-**Self-hosting:** copy `dist/meliora-a11y.js` and `dist/meliora-a11y.css` into the same folder on your site. With a strict Content-Security-Policy, self-hosting needs no extra rules; loading from jsDelivr needs `https://cdn.jsdelivr.net` in `script-src` and `style-src`.
+With a strict Content-Security-Policy, the script tag and bundler routes need no extra rules; the CDN route needs `https://cdn.jsdelivr.net` in `script-src` and `style-src`.
 
 **Separate files** (as in 1.0.0) still work, from `src/`:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/src/meliora-a11y.css">
-<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/src/meliora-a11y-boot.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/src/meliora-a11y-i18n.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/src/meliora-a11y.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/src/meliora-a11y.css">
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/src/meliora-a11y-boot.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/src/meliora-a11y-i18n.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/src/meliora-a11y.js" defer></script>
 ```
 
 ### Options
