@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meliora Accessibility — a free accessibility menu for any website</title>
+  <meta name="description" content="A lightweight, keyboard-first accessibility menu for any website: focus and word highlighting, page outline, text size, high contrast, stop animations, link highlighting and captions, in ten languages. Made by Meliora Novotech Ltd.">
+  <meta name="theme-color" content="#15173f">
+  <link rel="icon" href="docs/favicon.png" type="image/png">
+  <link rel="stylesheet" href="src/meliora-a11y.css">
+  <script src="src/meliora-a11y-boot.js"></script>
+  <script src="src/meliora-a11y-i18n.js" defer></script>
+  <script src="src/meliora-a11y.js" defer></script>
+  <style>
+    :root {
+      --ink: #15173f; --ink-soft: #2a2d5c; --muted: #4a4f68; --brand: #2557b4; --brand-strong: #1c4592;
+      --button: #2557b4; --button-hover: #1c4592; --paper: #f6f8fc; --surface: #fff; --tint: #eaf1fb;
+      --line: #d8dfeb; --field-border: #8d95ad; --focus: #2557b4; --code: #0f1130; --code-ink: #e6e9f8;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(.a11y-contrast) {
+        --ink: #eef0fa; --ink-soft: #d3d7ee; --muted: #aab1d0; --brand: #8ab4ff; --brand-strong: #b8d0ff;
+        --button: #3b6fd4; --button-hover: #2c5bb8; --paper: #0b0d22; --surface: #151838; --tint: #1d2250;
+        --line: #2f3566; --field-border: #7d86a8; --focus: #8ab4ff; --code: #06071a;
+        color-scheme: dark;
+      }
+    }
+    html.a11y-contrast { --ink: #000; --ink-soft: #000; --muted: #1a1a1a; --brand: #0a2a8f; --paper: #fff; --surface: #fff; --tint: #fff; --line: #000; --button: #0a2a8f; --focus: #000; --code: #000; --code-ink: #fff; }
+    html { font-size: calc(100% * var(--a11y-text-scale, 1)); scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; font-size: 1.0625rem; line-height: 1.65; color: var(--ink); background: var(--paper); }
+    a { color: var(--brand); text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+    .wrap { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
+    .skip { position: absolute; left: 1rem; top: -10rem; z-index: 100; padding: .7rem 1.1rem; background: var(--button); color: #fff; border-radius: .5rem; font-weight: 600; }
+    .skip:focus { top: 1rem; }
+    header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+    header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+    .brand img { width: 2rem; height: 2rem; }
+    nav.top-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+    nav.top-links a { color: var(--ink); text-decoration: none; font-weight: 550; }
+    nav.top-links a:hover { color: var(--brand); text-decoration: underline; }
+    h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .75rem; }
+    h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); letter-spacing: -.035em; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+    h3 { font-size: 1.15rem; }
+    p { margin: 0 0 1rem; }
+    .hero { padding-block: clamp(3rem, 8vw, 5.5rem) 3rem; }
+    .hero .lead { font-size: clamp(1.125rem, 1.8vw, 1.3rem); color: var(--muted); max-width: 40rem; }
+    .eyebrow { font-size: .8125rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); margin-bottom: .75rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+    .btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: .7rem 1.3rem; border-radius: 999px; border: 2px solid var(--button); background: var(--button); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { background: var(--button-hover); border-color: var(--button-hover); color: #fff; }
+    .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .btn.ghost:hover { border-color: var(--ink); color: var(--ink); background: var(--surface); }
+    kbd { display: inline-block; min-width: 1.6em; padding: .05em .4em; border: 1px solid var(--field-border); border-bottom-width: 2px; border-radius: .3em; background: var(--surface); color: var(--ink); font: 600 .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; }
+    .hint { margin-top: 1rem; color: var(--muted); }
+    section { padding-block: clamp(2.5rem, 6vw, 4rem); }
+    section + section { border-top: 1px solid var(--line); }
+    .grid { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+    .card { padding: 1.25rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); }
+    .card p { margin: 0; color: var(--muted); font-size: .975rem; }
+    .card h3 { display: flex; align-items: center; gap: .5rem; }
+    .shots { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin-top: 1.5rem; }
+    .shots figure { margin: 0; }
+    .shots img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: .9rem; display: block; }
+    .shots figcaption { margin-top: .5rem; color: var(--muted); font-size: .9375rem; }
+    .table-wrap { overflow-x: auto; margin-top: 1rem; }
+    table { width: 100%; min-width: 26rem; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); }
+    th, td { text-align: start; padding: .65rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--tint); }
+    .langs { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 1rem 0 0; }
+    .langs li { padding: .35rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+    pre { margin: 1rem 0; padding: 1.1rem 1.25rem; border-radius: .75rem; background: var(--code); color: var(--code-ink); overflow-x: auto; font-size: .9rem; line-height: 1.6; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    p code, li code, td code { padding: .1em .35em; border-radius: .3em; background: var(--tint); font-size: .9em; }
+    .try { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+    .try form { display: grid; gap: .75rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); }
+    .try label { font-weight: 600; }
+    .try input, .try textarea { width: 100%; padding: .65rem .8rem; border: 1.5px solid var(--field-border); border-radius: .5rem; font: inherit; background: var(--surface); color: var(--ink); }
+    .spinner { width: 3rem; height: 3rem; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--brand); animation: spin 1.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+    footer.bottom { padding-block: 2.5rem 6rem; border-top: 1px solid var(--line); color: var(--muted); }
+    footer.bottom p { margin: 0 0 .4rem; }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="docs/favicon.png" width="64" height="64" alt="">Meliora Accessibility</a>
+    <nav class="top-links" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#try">Try it</a>
+      <a href="#install">Install</a>
+      <a href="#license">License</a>
+      <a href="https://github.com/melioradev/meliora-accessibility">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Free · Open source · No tracking</p>
+      <h1>An accessibility menu<br>for any website.</h1>
+      <p class="lead">A lightweight, keyboard-first accessibility panel. It highlights focus and words, sizes text up to 200%, switches to high contrast, stops animations and more, in ten languages. Four small files, no dependencies, no cookies, no build step.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-a11y-open>Open the accessibility menu</button>
+        <a class="btn ghost" href="https://github.com/melioradev/meliora-accessibility">View on GitHub</a>
+      </div>
+      <p class="hint">Or press <kbd>Alt</kbd> + <kbd>0</kbd>, or the round button in the bottom-right corner.</p>
+    </div>
+  </section>
+
+  <section id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <h2 id="features-title">What it does</h2>
+      <p>Every option has a key: press it inside the menu, or hold <kbd>Shift</kbd> and press it anywhere on the page.</p>
+      <ul class="grid">
+        <li class="card"><h3><kbd>1</kbd> Highlight focus</h3><p>A strong ring around whatever is focused, and a highlighter on the word under the mouse.</p></li>
+        <li class="card"><h3><kbd>2</kbd> Page outline</h3><p>A list of the page's regions and headings. Choose one to jump straight there.</p></li>
+        <li class="card"><h3><kbd>−</kbd> <kbd>+</kbd> Text size</h3><p>100% to 200% in steps of 25%. The layout reflows like browser zoom.</p></li>
+        <li class="card"><h3><kbd>3</kbd> High contrast</h3><p>Black on white at 7:1 or more, whatever theme the site uses.</p></li>
+        <li class="card"><h3><kbd>4</kbd> Stop animations</h3><p>Stops CSS animations and transitions and pauses autoplaying video.</p></li>
+        <li class="card"><h3><kbd>5</kbd> Highlight links &amp; fields</h3><p>Underlines every link and gives form fields a stronger border.</p></li>
+        <li class="card"><h3><kbd>6</kbd> Captions</h3><p>Turns captions on for every video on the page.</p></li>
+        <li class="card"><h3><kbd>0</kbd> Reset all</h3><p>Back to the defaults in one press. Settings are remembered in the visitor's browser only.</p></li>
+      </ul>
+      <div class="shots">
+        <figure><img src="docs/screenshots/panel-light.png" width="1000" height="1744" alt="The accessibility menu in the light theme: options with switches and number keys, text size with minus and plus buttons, and the Made by Meliora Novotech Ltd credit at the bottom."><figcaption>Light theme</figcaption></figure>
+        <figure><img src="docs/screenshots/panel-dark.png" width="1000" height="1744" alt="The same menu in a dark theme."><figcaption>Follows your site's dark theme</figcaption></figure>
+        <figure><img src="docs/screenshots/word-highlight.png" width="1112" height="216" alt="A paragraph with the word under the mouse pointer highlighted in pale yellow."><figcaption>Word highlighting while reading</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="try" aria-labelledby="try-title">
+    <div class="wrap">
+      <h2 id="try-title">Try it here</h2>
+      <div class="try">
+        <div>
+          <p>Turn on <strong>Highlight focus</strong> and move your mouse over this paragraph: each word lights up as you read. Then press <kbd>Tab</kbd> to see the stronger focus ring on <a href="#install">this link</a> and the fields beside it.</p>
+          <p>Press <kbd>Shift</kbd> + <kbd>+</kbd> a few times to enlarge the text, or <kbd>Shift</kbd> + <kbd>3</kbd> for high contrast. A short message near the button confirms each change.</p>
+          <p>Press <kbd>Shift</kbd> + <kbd>4</kbd> to stop the spinner:</p>
+          <div class="spinner" role="img" aria-label="Example animation"></div>
+        </div>
+        <form onsubmit="event.preventDefault()" aria-label="Example form">
+          <label for="demo-name">Name</label>
+          <input id="demo-name" autocomplete="name">
+          <label for="demo-msg">Message</label>
+          <textarea id="demo-msg" rows="3"></textarea>
+          <p class="hint" style="margin:0">Shift shortcuts are ignored while you type here.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="langs-title">
+    <div class="wrap">
+      <h2 id="langs-title">Ten languages</h2>
+      <p>English by default, with right-to-left layout for Hebrew and Arabic. Visitors choose the language inside the menu.</p>
+      <ul class="langs">
+        <li lang="en">English</li><li lang="ar">العربية</li><li lang="zh-Hans">中文（简体）</li><li lang="fr">Français</li><li lang="de">Deutsch</li>
+        <li lang="he">עברית</li><li lang="it">Italiano</li><li lang="ru">Русский</li><li lang="es">Español</li><li lang="uk">Українська</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <h2 id="install-title">Install</h2>
+      <p>Add four files to your page. The boot script goes in <code>&lt;head&gt;</code> without <code>defer</code>, so saved settings apply before the page is painted.</p>
+<pre tabindex="0"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y-boot.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y-i18n.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y.js" defer&gt;&lt;/script&gt;</code></pre>
+      <p>Optionally, link your accessibility statement (per menu language if you have several):</p>
+<pre tabindex="0"><code>&lt;script&gt;
+  window.MelioraA11yConfig = {
+    statementUrl: { default: '/accessibility/', he: '/accessibility/he/' }
+  };
+&lt;/script&gt;</code></pre>
+      <p>Colors follow your site's CSS custom properties when present (<code>--ink</code>, <code>--surface</code>, <code>--line</code>, <code>--button</code>, <code>--focus</code>…), so the menu matches light and dark themes. Any element with <code>data-a11y-open</code> opens the menu. See the <a href="https://github.com/melioradev/meliora-accessibility#readme">README</a> for the full list.</p>
+    </div>
+  </section>
+
+  <section id="license" aria-labelledby="license-title">
+    <div class="wrap">
+      <h2 id="license-title">License</h2>
+      <p>Free to use, copy, change and redistribute, including commercially, under the <a href="LICENSE">MIT license with one extra condition</a>: keep the visible credit <strong>“Made by Meliora Novotech Ltd”</strong> with its links to <a href="https://melioranovotech.com">melioranovotech.com</a> and to this repository. The menu shows it at the bottom of the panel already, so the easy way to comply is simply not to remove it.</p>
+      <p>An accessibility menu helps, but it doesn't make a website accessible on its own. Build the site to WCAG 2.1 AA first, and use the menu on top.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="bottom">
+  <div class="wrap">
+    <p>Made by <a href="https://melioranovotech.com">Meliora Novotech Ltd</a> · <a href="https://github.com/melioradev/meliora-accessibility">Source on GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>
