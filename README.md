@@ -72,20 +72,36 @@ Visitors pick the language inside the menu; Hebrew and Arabic switch the menu to
 
 ## Install
 
-Add the four files to every page. Put the boot script in `<head>` **without** `defer`, so saved settings apply before the first paint:
+One line in your page's `<head>`, **without** `defer` (so saved settings apply before the first paint):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y.css">
-<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y-boot.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y-i18n.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/dist/meliora-a11y.min.js"
+        data-statement="/accessibility/" data-statement-he="/accessibility/he/"></script>
 ```
 
-Or copy the [`src/`](src) folder into your site and serve the files yourself. If your site has a strict Content-Security-Policy, self-hosting needs no extra rules.
+That's all: the file loads its own stylesheet from next to itself. The [demo page](https://melioradev.github.io/meliora-accessibility/#install) builds this line for you.
+
+| Attribute | What it sets |
+|---|---|
+| `data-statement` | Link to your accessibility statement (shown as button 7). |
+| `data-statement-he`, `data-statement-ar`, … | The statement in another menu language. Languages without one use `data-statement`. |
+| `data-insert-after` | CSS selector to place the button after in the DOM (default: right after your skip link). |
+| `data-css="none"` | Don't load the stylesheet; include `dist/meliora-a11y.css` yourself. |
+
+**Self-hosting:** copy `dist/meliora-a11y.js` and `dist/meliora-a11y.css` into the same folder on your site. With a strict Content-Security-Policy, self-hosting needs no extra rules; loading from jsDelivr needs `https://cdn.jsdelivr.net` in `script-src` and `style-src`.
+
+**Separate files** (as in 1.0.0) still work, from `src/`:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/src/meliora-a11y.css">
+<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/src/meliora-a11y-boot.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/src/meliora-a11y-i18n.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/src/meliora-a11y.js" defer></script>
+```
 
 ### Options
 
-Set `window.MelioraA11yConfig` before `meliora-a11y.js` runs, either in a small script file or inline:
+Instead of attributes, you can set `window.MelioraA11yConfig` before the script runs. It wins over the attributes:
 
 ```html
 <script>
@@ -100,6 +116,11 @@ Set `window.MelioraA11yConfig` before `meliora-a11y.js` runs, either in a small 
 
 - Any element with `data-a11y-open` (for example a footer link) opens the menu.
 - `window.MelioraA11y.open()` and `.close()` are available from your own scripts.
+- With [Meliora Consent](https://github.com/melioradev/meliora-consent) on the same page, the menu also shows a **Cookie settings** button that opens the cookie dialog.
+
+### Developing
+
+Edit `src/`, then run `npm run build` to regenerate `dist/` (no dependencies needed). `npm run check` fails if `dist/` is out of date.
 
 ### Theming
 

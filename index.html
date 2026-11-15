@@ -7,10 +7,9 @@
   <meta name="description" content="A lightweight, keyboard-first accessibility menu for any website: focus and word highlighting, page outline, text size, high contrast, stop animations, link highlighting and captions, in ten languages. Made by Meliora Novotech Ltd.">
   <meta name="theme-color" content="#15173f">
   <link rel="icon" href="docs/favicon.png" type="image/png">
-  <link rel="stylesheet" href="src/meliora-a11y.css">
-  <script src="src/meliora-a11y-boot.js"></script>
-  <script src="src/meliora-a11y-i18n.js" defer></script>
-  <script src="src/meliora-a11y.js" defer></script>
+  <!-- The whole menu, from one file: it loads its own stylesheet. -->
+  <script src="dist/meliora-a11y.js"></script>
+  <script src="docs/snippet.js" defer></script>
   <style>
     :root {
       --ink: #15173f; --ink-soft: #2a2d5c; --muted: #4a4f68; --brand: #2557b4; --brand-strong: #1c4592;
@@ -81,6 +80,8 @@
     .try form { display: grid; gap: .75rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); }
     .try label { font-weight: 600; }
     .try input, .try textarea { width: 100%; padding: .65rem .8rem; border: 1.5px solid var(--field-border); border-radius: .5rem; font: inherit; background: var(--surface); color: var(--ink); }
+    .snippet-status { min-height: 1.5em; margin-top: .5rem; color: var(--muted); }
+    .try fieldset { border: 0; padding: 0; margin: 0; }
     .spinner { width: 3rem; height: 3rem; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--brand); animation: spin 1.2s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
@@ -174,17 +175,22 @@
   <section id="install" aria-labelledby="install-title">
     <div class="wrap">
       <h2 id="install-title">Install</h2>
-      <p>Add four files to your page. The boot script goes in <code>&lt;head&gt;</code> without <code>defer</code>, so saved settings apply before the page is painted.</p>
-<pre tabindex="0"><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y.css"&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y-boot.js"&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y-i18n.js" defer&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.0.0/src/meliora-a11y.js" defer&gt;&lt;/script&gt;</code></pre>
-      <p>Optionally, link your accessibility statement (per menu language if you have several):</p>
-<pre tabindex="0"><code>&lt;script&gt;
-  window.MelioraA11yConfig = {
-    statementUrl: { default: '/accessibility/', he: '/accessibility/he/' }
-  };
-&lt;/script&gt;</code></pre>
+      <p>One line in your page's <code>&lt;head&gt;</code>, without <code>defer</code>, so saved settings apply before the page is painted. It loads its own stylesheet. Fill in your accessibility statement and copy the result:</p>
+      <div class="try">
+        <form id="snippet-form">
+          <label for="snippet-statement">Accessibility statement URL <span class="hint">(optional)</span></label>
+          <input id="snippet-statement" name="statement" value="/accessibility/" autocomplete="off">
+          <label for="snippet-statement-he">Hebrew statement URL <span class="hint">(optional)</span></label>
+          <input id="snippet-statement-he" name="statementHe" autocomplete="off" placeholder="/accessibility/he/">
+        </form>
+        <div>
+<pre tabindex="0" aria-label="Your install snippet"><code id="snippet-output">&lt;script src="https://cdn.jsdelivr.net/gh/melioradev/meliora-accessibility@v1.1.0/dist/meliora-a11y.min.js"
+        data-statement="/accessibility/"&gt;&lt;/script&gt;</code></pre>
+          <button type="button" class="btn" id="snippet-copy">Copy</button>
+          <p id="snippet-status" class="snippet-status" role="status"></p>
+        </div>
+      </div>
+      <p>Using <a href="https://github.com/melioradev/meliora-consent">Meliora Consent</a> for cookies as well? The menu then shows a “Cookie settings” button too.</p>
       <p>Colors follow your site's CSS custom properties when present (<code>--ink</code>, <code>--surface</code>, <code>--line</code>, <code>--button</code>, <code>--focus</code>…), so the menu matches light and dark themes. Any element with <code>data-a11y-open</code> opens the menu. See the <a href="https://github.com/melioradev/meliora-accessibility#readme">README</a> for the full list.</p>
     </div>
   </section>

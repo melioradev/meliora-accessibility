@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-11-15
 
-- The button and its confirmation message move up by `--meliora-consent-inset`, so they stay above the Meliora Consent cookie banner when it is shown as a full-width sheet. Without the banner the variable is unset and nothing changes.
+- **One-line install:** `dist/meliora-a11y.js` is the whole menu in one file. It applies saved settings before the first paint, builds the menu when the page is parsed, and loads `meliora-a11y.css` from next to itself. Settings can come from `data-` attributes on the script tag (`data-statement`, `data-statement-he`, …, `data-insert-after`, `data-css="none"`). The separate files in `src/` still work as before.
+- `npm run build` regenerates `dist/` from `src/`; `npm run check` fails when it is out of date.
+- With Meliora Consent on the page, the menu shows a **Cookie settings** button (in all ten languages) that opens the cookie dialog.
+- The button and its confirmation message move up by `--meliora-consent-inset`, so they stay above the Meliora Consent banner when it is shown as a full-width sheet. Without the banner the variable is unset and nothing changes.
+- The demo page uses the one-file build and has a snippet builder for the install line.
 
 ## 1.0.0 — 2026-11-15
 

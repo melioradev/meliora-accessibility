@@ -36,6 +36,8 @@
     if (url && typeof url === 'object') return url[lang] || url.default || null;
     return null;
   };
+  // Meliora Consent (melioradev/meliora-consent) on the same page: the menu also offers its cookie settings.
+  const hasConsent = () => Boolean(window.MelioraConsent && typeof window.MelioraConsent.open === 'function');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const pct = () => `${Math.round(state.scale * 100)}%`;
 
@@ -51,6 +53,7 @@
     captions: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/>'),
     statement: svg('<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5"/>'),
     reset: svg('<path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7"/>'),
+    cookie: svg('<path d="M12 3a9 9 0 1 0 9 9 3.5 3.5 0 0 1-4-3.5A3.5 3.5 0 0 1 12 3Z"/><circle cx="8.5" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="14" r="1" fill="currentColor"/>'),
     close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
     chevron: svg('<path d="m6 9 6 6 6-6"/>'),
     minus: svg('<path d="M5 12h14"/>'),
@@ -149,6 +152,7 @@
       <div class="a11y-actions${statementHref() ? '' : ' a11y-actions-single'}">
         ${statementHref() ? `<a class="a11y-action a11y-nav" data-n="7" aria-keyshortcuts="${keys(7)}" href="${esc(statementHref())}">${ICONS.statement}<span>${esc(t('statement'))}</span>${kbd(7)}</a>` : ''}
         <button type="button" class="a11y-action a11y-nav" data-n="0" aria-keyshortcuts="${keys(0)}">${ICONS.reset}<span>${esc(t('reset'))}</span>${kbd(0)}</button>
+        ${hasConsent() ? `<button type="button" class="a11y-action a11y-nav a11y-action-wide" data-cookies aria-haspopup="dialog">${ICONS.cookie}<span>${esc(t('cookieSettings'))}</span></button>` : ''}
       </div>
       <details class="a11y-help"${helpOpen ? ' open' : ''}>
         <summary>${esc(t('shortcutsTitle'))}</summary>
@@ -400,6 +404,8 @@
   content.addEventListener('click', event => {
     const target = event.target;
     if (target.closest('[data-close]')) { close(); return; }
+    // Close the menu first, so the cookie dialog returns focus to where the menu was opened from.
+    if (target.closest('[data-cookies]') && hasConsent()) { close(); window.MelioraConsent.open(); return; }
     const outlineLink = target.closest('[data-outline]');
     if (outlineLink) { event.preventDefault(); const el = outlineTargets.get(outlineLink.dataset.outline); if (el) goTo(el); return; }
     const sizeButton = target.closest('[data-size]');

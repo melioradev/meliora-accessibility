@@ -190,3 +190,4 @@ html.a11y-links input:not([type="checkbox"]):not([type="radio"]), html.a11y-link
 .a11y-credit { margin: .75rem 0 0; padding-top: .75rem; border-top: 1px solid var(--line, #d8dfeb); font-size: .8125rem; color: var(--muted, #4a4f68); text-align: center; }
 .a11y-credit a { color: var(--brand, #2557b4); text-decoration: underline; text-underline-offset: .15em; }
 .a11y-actions-single { grid-template-columns: 1fr; }
+.a11y-action-wide { grid-column: 1 / -1; } /* "Cookie settings", shown when Meliora Consent is on the page */
