@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The button and its confirmation message move up by `--meliora-consent-inset`, so they stay above the Meliora Consent cookie banner when it is shown as a full-width sheet. Without the banner the variable is unset and nothing changes.
+
 ## 1.0.0 — 2026-11-15
 
 First public release.

@@ -9,7 +9,7 @@
 
 /* ---------- floating button ---------- */
 /* Default: bottom-right. Once dragged, panel.js sets left/top and adds .a11y-moved. */
-.a11y-fab { position: fixed; z-index: 60; right: 1rem; bottom: 1rem; }
+.a11y-fab { position: fixed; z-index: 60; right: 1rem; bottom: calc(1rem + var(--meliora-consent-inset, 0px)); } /* lifts above the Meliora Consent banner sheet */
 .a11y-fab.a11y-moved { right: auto; bottom: auto; }
 .a11y-fab[hidden] { display: none; }
 .a11y-trigger {
@@ -133,7 +133,7 @@ dialog.a11y-panel::backdrop { background: transparent; }  /* no dimming / shadow
 
 /* Confirmation shown when an option is changed with the panel closed */
 .a11y-toast {
-  position: fixed; z-index: 61; right: 1rem; bottom: 4.5rem; max-width: min(20rem, 100vw - 2rem); margin: 0;
+  position: fixed; z-index: 61; right: 1rem; bottom: calc(4.5rem + var(--meliora-consent-inset, 0px)); max-width: min(20rem, 100vw - 2rem); margin: 0;
   padding: .5rem .85rem; border-radius: .5rem; background: #15173f; color: #fff; border: 1px solid var(--line, #d8dfeb);
   font-size: .9375rem; font-weight: 600; opacity: 0; transform: translateY(.25rem); transition: opacity .15s, transform .15s; pointer-events: none;
 }
