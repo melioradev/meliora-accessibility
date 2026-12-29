@@ -62,7 +62,7 @@ Or `npm install meliora-accessibility` and serve it yourself: see [Install](#ins
 - **Floating button:** sits in the bottom-right corner. Visitors can drag it anywhere, or move it with the arrow keys. A small × hides it for the rest of the session.
 - **Remembers settings:** stored in the visitor's own browser (`localStorage`). They are applied before the first paint, so pages don't flash.
 - **Device preferences:** on a first visit it follows `prefers-reduced-motion` and `prefers-contrast`.
-- **Accessible menu:** native `<dialog>` with a focus trap, Esc to close, and focus returned to where it was. Screen-reader announcements for every change, `aria-pressed` switches, and visible labels. It works at 320px, at 200% text, and with Windows high contrast.
+- **Accessible menu:** native `<dialog>` with a focus trap, Esc to close, and focus returned to where it was. Screen-reader announcements for every change, `aria-pressed` switches, and visible labels. It fits a 320px screen at 200% text, and its switches use the system’s colors in forced-colors mode (Windows high contrast).
 - **Single-page apps:** the menu stays when the app replaces the page’s content, or the whole `<body>`.
 
 ## Keyboard shortcuts
@@ -188,7 +188,7 @@ html { font-size: calc(100% * var(--a11y-text-scale, 1)); }
 
 ## Accessibility
 
-The menu itself is built to WCAG 2.1 AA. Every change is tested in three browsers with axe (light, dark, right-to-left), keyboard only, at 320px and at 200% text. Please report anything that doesn't work with your browser or assistive technology in [Issues](https://github.com/melioradev/meliora-accessibility/issues).
+The menu itself is built to WCAG 2.1 AA. Its browser tests check it with axe (light, dark, right-to-left), with the keyboard only, at 320px and at 200% text. Please report anything that doesn't work with your browser or assistive technology in [Issues](https://github.com/melioradev/meliora-accessibility/issues).
 
 An accessibility menu helps, but it doesn’t make a website accessible on its own, and it doesn’t make it comply with a law. Build the site itself to WCAG 2.1 AA (or your local standard), and use the menu on top.
 

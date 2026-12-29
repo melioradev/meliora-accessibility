@@ -41,14 +41,17 @@ async function axe(page) {
 test.beforeEach(async ({page}) => {
   await page.addInitScript(() => {
     window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+    document.addEventListener('securitypolicyviolation', e => window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.target && e.target.nodeName}`));
   });
   page.__errors = [];
   page.on('pageerror', error => page.__errors.push(String(error)));
 });
-test.afterEach(async ({page}) => {
+// WebKit reports a style-src-attr violation for every <select> under a strict CSP, also for one written in plain HTML.
+const webkitSelect = (browserName, report) => browserName === 'webkit' && report === 'style-src-attr inline SELECT';
+test.afterEach(async ({page, browserName}) => {
   expect(page.__errors).toEqual([]);
-  expect(await page.evaluate(() => window.__csp || []).catch(() => [])).toEqual([]);
+  const csp = await page.evaluate(() => window.__csp || []).catch(() => []);
+  expect(csp.filter(report => !webkitSelect(browserName, report))).toEqual([]);
 });
 
 /* ---------- accessibility of the page and the menu ---------- */
@@ -78,9 +81,10 @@ test('axe: every option on, 200% text, on the demo page and on a plain page', as
 
 /* ---------- opening and closing ---------- */
 
-test('keyboard: skip link, button, ×; Alt+0 opens on the title, Esc closes, focus returns', async ({page}) => {
+test('keyboard: skip link, button, ×; Alt+0 opens on the title, Esc closes, focus returns', async ({page, browserName}) => {
   await visit(page);
-  await page.keyboard.press('Tab');
+  if (browserName === 'webkit') await page.locator('.skip').focus(); // WebKit skips links on Tab by default
+  else await page.keyboard.press('Tab');
   await expect(page.locator('.skip')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(trigger(page)).toBeFocused();
