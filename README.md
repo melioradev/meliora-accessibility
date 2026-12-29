@@ -5,22 +5,19 @@
 <h1 align="center">Meliora Accessibility</h1>
 
 <p align="center">
-  A free, keyboard-first accessibility menu for any website.<br>
-  Ten languages · light and dark themes · no dependencies · no cookies · no tracking.
+  A free accessibility menu for any website, in one line of code.<br>
+  Ten languages · light and dark themes · keyboard first · no dependencies · no cookies · no tracking.
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/meliora-accessibility"><img src="https://img.shields.io/npm/v/meliora-accessibility?color=2557b4&label=npm" alt="npm version"></a>
   <a href="https://bundlephobia.com/package/meliora-accessibility"><img src="https://img.shields.io/bundlephobia/minzip/meliora-accessibility?color=2557b4&label=min%2Bgzip" alt="Size, minified and gzipped"></a>
   <img src="https://img.shields.io/badge/dependencies-0-2557b4" alt="No dependencies">
+  <a href="https://github.com/melioradev/meliora-accessibility/actions/workflows/test.yml"><img src="https://github.com/melioradev/meliora-accessibility/actions/workflows/test.yml/badge.svg" alt="Browser tests"></a>
 </p>
 
 <p align="center">
-  <code>npm install meliora-accessibility</code>
-</p>
-
-<p align="center">
-  <a href="https://melioradev.github.io/meliora-accessibility/"><strong>Live demo</strong></a> ·
+  <a href="https://melioradev.github.io/meliora-accessibility/"><strong>Try it</strong></a> ·
   <a href="#install">Install</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
   <a href="#license">License</a>
@@ -32,19 +29,27 @@
   <img src="docs/screenshots/panel-dark.png" width="320" alt="The accessibility menu in a dark theme">
 </p>
 
+One line in the `<head>` of your pages adds a small round button. Behind it, your visitors can enlarge the text, raise the contrast, stop animations and more:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.2.0/dist/meliora-a11y.min.js"></script>
+```
+
+Or `npm install meliora-accessibility` and serve it yourself: see [Install](#install).
+
 ---
 
 ## What it does
 
 | Key | Option | What it does |
 |---|---|---|
-| `1` | **Highlight focus** | A strong ring around whatever has focus (mouse or keyboard), plus a highlighter on the word under the mouse while reading. |
+| `1` | **Highlight focus** | A strong two-color ring around whatever has focus (mouse or keyboard), and a highlighter on the word under the mouse while reading. |
 | `2` | **Page outline** | Lists the page's regions and headings; choosing one moves focus there. |
-| `−` `+` | **Text size** | 100% → 125% → 150% → 175% → 200%. The layout reflows like browser zoom. |
-| `3` | **High contrast** | Black on white, ≥ 7:1, whatever theme the site uses. |
-| `4` | **Stop animations** | Stops CSS animations and transitions; pauses autoplaying video. |
+| `−` `+` | **Text size** | 100% → 125% → 150% → 175% → 200%. See [Text size](#text-size). |
+| `3` | **High contrast** | Black on white, in a light or a dark theme. See [Theming](#theming) for colors it can’t reach by itself. |
+| `4` | **Stop animations** | CSS animations jump to their end and transitions stop; videos that start by themselves are paused. |
 | `5` | **Highlight links & fields** | Underlines every link and strengthens form-field borders. |
-| `6` | **Captions** | Turns captions on for every video on the page (disabled when there is none). |
+| `6` | **Captions** | Shows captions on every `<video>` that has them, in the visitor’s language where there is a choice. Disabled when the page has no video. |
 | `7` | **Accessibility statement** | Opens your statement page (shown only if you configure one). |
 | `0` | **Reset all** | Back to the defaults. |
 
@@ -57,7 +62,8 @@
 - **Floating button:** sits in the bottom-right corner. Visitors can drag it anywhere, or move it with the arrow keys. A small × hides it for the rest of the session.
 - **Remembers settings:** stored in the visitor's own browser (`localStorage`). They are applied before the first paint, so pages don't flash.
 - **Device preferences:** on a first visit it follows `prefers-reduced-motion` and `prefers-contrast`.
-- **Accessible menu:** native `<dialog>` with a focus trap, Esc to close, and focus returned to where it was. Screen-reader announcements for every change, `aria-pressed` switches, and visible labels.
+- **Accessible menu:** native `<dialog>` with a focus trap, Esc to close, and focus returned to where it was. Screen-reader announcements for every change, `aria-pressed` switches, and visible labels. It works at 320px, at 200% text, and with Windows high contrast.
+- **Single-page apps:** the menu stays when the app replaces the page’s content, or the whole `<body>`.
 
 ## Keyboard shortcuts
 
@@ -77,6 +83,12 @@
 ## Languages
 
 English (default) · العربية · 中文（简体） · Français · Deutsch · עברית · Italiano · Русский · Español · Українська
+
+<p align="center">
+  <img src="docs/screenshots/panel-hebrew.png" width="250" alt="The accessibility menu in Hebrew, laid out from right to left">
+  &nbsp;
+  <img src="docs/screenshots/phone.png" width="250" alt="A phone with the accessibility menu open as a sheet from the bottom">
+</p>
 
 Visitors pick the language inside the menu; Hebrew and Arabic switch the menu to right-to-left. All strings are in [`src/meliora-a11y-i18n.js`](src/meliora-a11y-i18n.js). Corrections from native speakers are very welcome.
 
@@ -107,7 +119,7 @@ A bundle that loads as a module or with `defer` runs after the page is parsed, s
 **3. From a CDN, without installing.** npm packages are on jsDelivr automatically:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/dist/meliora-a11y.min.js"
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.2.0/dist/meliora-a11y.min.js"
         data-statement="/accessibility/" data-statement-he="/accessibility/he/"></script>
 ```
 
@@ -125,10 +137,10 @@ With a strict Content-Security-Policy, the script tag and bundler routes need no
 **Separate files** (as in 1.0.0) still work, from `src/`:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/src/meliora-a11y.css">
-<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/src/meliora-a11y-boot.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/src/meliora-a11y-i18n.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/src/meliora-a11y.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.2.0/src/meliora-a11y.css">
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.2.0/src/meliora-a11y-boot.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.2.0/src/meliora-a11y-i18n.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/meliora-accessibility@1.2.0/src/meliora-a11y.js" defer></script>
 ```
 
 ### Options
@@ -146,13 +158,15 @@ Instead of attributes, you can set `window.MelioraA11yConfig` before the script 
 </script>
 ```
 
-- Any element with `data-a11y-open` (for example a footer link) opens the menu.
+- Any element with `data-a11y-open` (for example a button in your footer) opens the menu. Add one: a visitor who hides the round button on a phone can then still get to the menu.
 - `window.MelioraA11y.open()` and `.close()` are available from your own scripts.
 - With [Meliora Consent](https://github.com/melioradev/meliora-consent) on the same page, the menu also shows a **Cookie settings** button that opens the cookie dialog.
 
 ### Developing
 
-Edit `src/`, then run `npm run build` to regenerate `dist/` (no dependencies needed). `npm run check` fails if `dist/` is out of date.
+Edit `src/`, then run `npm run build` to regenerate `dist/` (no dependencies needed). `npm run check` fails if `dist/` or a version number in the documentation is out of date.
+
+`npm run serve` shows the demo page, `npm test` runs the browser tests (Playwright and axe, in Chromium, Firefox and WebKit; the first time, run `npm install` and `npx playwright install`), and `npm run screenshots` takes the pictures in `docs/screenshots/` again.
 
 ### Theming
 
@@ -160,26 +174,32 @@ The menu uses your site's CSS custom properties when they exist, and light defau
 
 `--ink` (text) · `--ink-soft` · `--muted` · `--surface` (panel background) · `--tint` (hover) · `--line` (borders) · `--field-border` · `--brand` (links) · `--button` / `--button-hover` · `--focus`
 
-Define them for your dark theme and the menu follows. High contrast overrides them with black on white. For backgrounds the generic rules can't reach (gradients, images), add your own `html.a11y-contrast …` rules.
+Define them for your dark theme and the menu follows. High contrast sets the page to black on white and these properties with it. It can’t know about other colors: for parts of your site with their own background (a dark card, a gradient, an image), add your own `html.a11y-contrast …` rules.
 
 ### Text size
 
-"Text size" scales `html { font-size }` through `--a11y-text-scale`. It works best when your CSS uses `rem`/`em`. Breakpoints written as container queries in `em` then reflow as the text grows, just like browser zoom.
+"Text size" multiplies the font size your site has on `<html>`, so everything sized in `rem`, `em` or `%` grows. Text sized in `px` doesn’t. Breakpoints written as container queries in `em` reflow as the text grows, just like browser zoom.
+
+If you would rather apply the scale yourself, use `--a11y-text-scale` (1 to 2) in your CSS, and the menu leaves the font size to you:
+
+```css
+html { font-size: calc(100% * var(--a11y-text-scale, 1)); }
+```
 
 ## Accessibility
 
-The menu itself is built to WCAG 2.1 AA, and tested with axe, keyboard-only use and 200% text. Please report anything that doesn't work with your browser or assistive technology in [Issues](https://github.com/melioradev/meliora-accessibility/issues).
+The menu itself is built to WCAG 2.1 AA. Every change is tested in three browsers with axe (light, dark, right-to-left), keyboard only, at 320px and at 200% text. Please report anything that doesn't work with your browser or assistive technology in [Issues](https://github.com/melioradev/meliora-accessibility/issues).
 
-An accessibility menu helps, but it doesn't make a website accessible on its own. Build the site itself to WCAG 2.1 AA (or your local standard), and use the menu on top.
+An accessibility menu helps, but it doesn’t make a website accessible on its own, and it doesn’t make it comply with a law. Build the site itself to WCAG 2.1 AA (or your local standard), and use the menu on top.
 
 ## License
 
 **MIT with visible attribution:** see [LICENSE](LICENSE).
 
 - You may use, copy, modify and redistribute it, including in commercial products, for free.
-- Every site or product that uses it, or a modified version, must visibly show **"Made by Meliora Novotech Ltd"** (or a translation), with working links to <https://melioranovotech.com> and to this repository.
+- Every site or product that uses it, or a modified version, must visibly show **"Made by [Meliora](https://melioranovotech.com)"** (or a translation).
 - The unmodified menu already shows this credit at the bottom of the panel, so keeping it there is all you need to do.
 
 ---
 
-<p align="center">Made by <a href="https://melioranovotech.com">Meliora Novotech Ltd</a></p>
+<p align="center">Made by <a href="https://melioranovotech.com">Meliora</a></p>
