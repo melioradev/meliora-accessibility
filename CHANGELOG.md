@@ -7,13 +7,13 @@
 **Fixed, and you may notice it on your site**
 
 - **Text size** did nothing on sites that didn’t use `--a11y-text-scale` in their own CSS. It now multiplies the font size your site has on `<html>`. Sites that use the variable are left as they were.
-- **Highlight focus** removed the focus ring on sites that don’t define `--ink`. It now always shows, in two colors, so it is visible on light and dark backgrounds.
+- **Highlight focus** removed the focus ring on sites that don’t define `--ink`. It now always shows, in two colors, so it is visible on light and dark backgrounds, also around buttons and fields that the browser draws itself.
 - **Stop animations** left content that fades in invisible, also for visitors whose device asks for less motion. Animations now jump to their end instead of being removed.
 - **Captions** that a site shows by itself were switched off as soon as the menu loaded. They are now left alone until the visitor uses the option. With several caption tracks, one is shown instead of all of them.
 
 **Fixed in the menu**
 
-- On phones the menu now fills the width, and at 200% text nothing is cut off, down to 320px.
+- On phones the menu now fills the width, and at 200% text nothing is cut off, down to 320px and also in a wide font.
 - Windows high contrast (forced colors): the switches show whether they are on.
 - Holding a shortcut down no longer switches an option on and off many times a second, which made the page flash.
 - The menu keeps its layout on sites without a `box-sizing` reset, and the language list is readable on dark sites without `color-scheme`.
