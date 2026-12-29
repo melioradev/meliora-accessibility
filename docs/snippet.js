@@ -4,7 +4,7 @@
   if (!form) return;
   const out = document.getElementById('snippet-output');
   const status = document.getElementById('snippet-status');
-  const SRC = 'https://cdn.jsdelivr.net/npm/meliora-accessibility@1.1.0/dist/meliora-a11y.min.js';
+  const SRC = 'https://cdn.jsdelivr.net/npm/meliora-accessibility@1.2.0/dist/meliora-a11y.min.js';
   const attr = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
   function build() {
