@@ -1,5 +1,6 @@
 /*! Meliora Accessibility — https://github.com/melioradev/meliora-accessibility — MIT with visible attribution, see LICENSE. */
-/* Accessibility menu strings. All non-English strings must be checked by a native speaker before launch.
+/* Accessibility menu strings. Corrections from native speakers are welcome.
+   `buttonHiddenNoLink` is for pages without an element that opens the menu ([data-a11y-open]).
    `order` is the list shown in the language menu: English first (the default), then A–Z by English name. */
 window.MelioraA11yI18n = {
   order: ['en', 'ar', 'zh', 'fr', 'de', 'he', 'it', 'ru', 'es', 'uk'],
@@ -19,6 +20,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'You can drag the accessibility button anywhere on the screen, or focus it and use the arrow keys.',
     hideButton: 'Hide accessibility button',
     buttonHidden: 'Accessibility button hidden. Press Alt+0, or use the accessibility link in the footer, to open the menu.',
+    buttonHiddenNoLink: 'Accessibility button hidden. Press Alt+0 to open the menu.',
     lmHeader: 'Site header', lmNav: 'Navigation', lmMain: 'Main content', lmFooter: 'Footer',
   },
   ar: {
@@ -37,6 +39,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'يمكنك سحب زر إمكانية الوصول إلى أي مكان على الشاشة، أو التركيز عليه واستخدام مفاتيح الأسهم.',
     hideButton: 'إخفاء زر إمكانية الوصول',
     buttonHidden: 'تم إخفاء زر إمكانية الوصول. لفتح القائمة، اضغط Alt+0 أو استخدم رابط إمكانية الوصول في أسفل الصفحة.',
+    buttonHiddenNoLink: 'تم إخفاء زر إمكانية الوصول. لفتح القائمة، اضغط Alt+0.',
     lmHeader: 'رأس الموقع', lmNav: 'التنقل', lmMain: 'المحتوى الرئيسي', lmFooter: 'تذييل الصفحة',
   },
   zh: {
@@ -55,6 +58,7 @@ window.MelioraA11yI18n = {
     moveHelp: '您可以将无障碍按钮拖动到屏幕上的任意位置，也可以聚焦该按钮后使用方向键移动。',
     hideButton: '隐藏无障碍按钮',
     buttonHidden: '无障碍按钮已隐藏。要打开菜单，请按 Alt+0，或使用页面底部的无障碍链接。',
+    buttonHiddenNoLink: '无障碍按钮已隐藏。要打开菜单，请按 Alt+0。',
     lmHeader: '网站页眉', lmNav: '导航', lmMain: '主要内容', lmFooter: '页脚',
   },
   fr: {
@@ -73,6 +77,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'Vous pouvez faire glisser le bouton d’accessibilité n’importe où sur l’écran, ou le sélectionner et utiliser les touches fléchées.',
     hideButton: 'Masquer le bouton d’accessibilité',
     buttonHidden: 'Bouton d’accessibilité masqué. Pour ouvrir le menu, appuyez sur Alt+0 ou utilisez le lien d’accessibilité en bas de page.',
+    buttonHiddenNoLink: 'Bouton d’accessibilité masqué. Pour ouvrir le menu, appuyez sur Alt+0.',
     lmHeader: 'En-tête du site', lmNav: 'Navigation', lmMain: 'Contenu principal', lmFooter: 'Pied de page',
   },
   de: {
@@ -91,6 +96,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'Sie können die Schaltfläche für Barrierefreiheit an eine beliebige Stelle ziehen oder sie fokussieren und mit den Pfeiltasten verschieben.',
     hideButton: 'Schaltfläche für Barrierefreiheit ausblenden',
     buttonHidden: 'Schaltfläche ausgeblendet. Drücken Sie Alt+0 oder nutzen Sie den Link zur Barrierefreiheit in der Fußzeile, um das Menü zu öffnen.',
+    buttonHiddenNoLink: 'Schaltfläche ausgeblendet. Drücken Sie Alt+0, um das Menü zu öffnen.',
     lmHeader: 'Kopfbereich', lmNav: 'Navigation', lmMain: 'Hauptinhalt', lmFooter: 'Fußzeile',
   },
   he: {
@@ -109,6 +115,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'ניתן לגרור את כפתור הנגישות לכל מקום במסך, או להעביר אליו את המיקוד ולהשתמש במקשי החצים.',
     hideButton: 'הסתרת כפתור הנגישות',
     buttonHidden: 'כפתור הנגישות הוסתר. כדי לפתוח את התפריט, לחצו Alt+0 או השתמשו בקישור הנגישות בתחתית העמוד.',
+    buttonHiddenNoLink: 'כפתור הנגישות הוסתר. כדי לפתוח את התפריט, לחצו Alt+0.',
     lmHeader: 'כותרת האתר', lmNav: 'ניווט', lmMain: 'תוכן ראשי', lmFooter: 'כותרת תחתונה',
   },
   it: {
@@ -127,6 +134,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'Puoi trascinare il pulsante di accessibilità in qualsiasi punto dello schermo, oppure selezionarlo e usare i tasti freccia.',
     hideButton: 'Nascondi il pulsante di accessibilità',
     buttonHidden: 'Pulsante di accessibilità nascosto. Per aprire il menu, premi Alt+0 o usa il link di accessibilità in fondo alla pagina.',
+    buttonHiddenNoLink: 'Pulsante di accessibilità nascosto. Per aprire il menu, premi Alt+0.',
     lmHeader: 'Intestazione del sito', lmNav: 'Navigazione', lmMain: 'Contenuto principale', lmFooter: 'Piè di pagina',
   },
   ru: {
@@ -145,6 +153,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'Кнопку доступности можно перетащить в любое место экрана или выбрать её и перемещать клавишами со стрелками.',
     hideButton: 'Скрыть кнопку доступности',
     buttonHidden: 'Кнопка доступности скрыта. Чтобы открыть меню, нажмите Alt+0 или воспользуйтесь ссылкой о доступности внизу страницы.',
+    buttonHiddenNoLink: 'Кнопка доступности скрыта. Чтобы открыть меню, нажмите Alt+0.',
     lmHeader: 'Шапка сайта', lmNav: 'Навигация', lmMain: 'Основное содержание', lmFooter: 'Подвал сайта',
   },
   es: {
@@ -163,6 +172,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'Puede arrastrar el botón de accesibilidad a cualquier lugar de la pantalla, o seleccionarlo y usar las teclas de flecha.',
     hideButton: 'Ocultar el botón de accesibilidad',
     buttonHidden: 'Botón de accesibilidad oculto. Para abrir el menú, pulse Alt+0 o use el enlace de accesibilidad al pie de la página.',
+    buttonHiddenNoLink: 'Botón de accesibilidad oculto. Para abrir el menú, pulse Alt+0.',
     lmHeader: 'Encabezado del sitio', lmNav: 'Navegación', lmMain: 'Contenido principal', lmFooter: 'Pie de página',
   },
   uk: {
@@ -181,6 +191,7 @@ window.MelioraA11yI18n = {
     moveHelp: 'Кнопку доступності можна перетягнути в будь-яке місце екрана або вибрати її та переміщувати клавішами зі стрілками.',
     hideButton: 'Приховати кнопку доступності',
     buttonHidden: 'Кнопку доступності приховано. Щоб відкрити меню, натисніть Alt+0 або скористайтеся посиланням про доступність унизу сторінки.',
+    buttonHiddenNoLink: 'Кнопку доступності приховано. Щоб відкрити меню, натисніть Alt+0.',
     lmHeader: 'Шапка сайту', lmNav: 'Навігація', lmMain: 'Основний вміст', lmFooter: 'Підвал сайту',
   },
 };

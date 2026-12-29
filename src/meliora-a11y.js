@@ -1,6 +1,6 @@
 /*! Meliora Accessibility — https://github.com/melioradev/meliora-accessibility
-    Made by Meliora Novotech Ltd (https://melioranovotech.com). License: MIT with visible attribution. The
-    "Made by Meliora Novotech Ltd" credit in the panel must stay. See LICENSE.
+    Made by Meliora (https://melioranovotech.com). License: MIT with visible attribution. The "Made by Meliora"
+    credit in the panel, with its link, must stay. See LICENSE.
 
    Settings are applied before first paint by meliora-a11y-boot.js; this file builds the button and the panel.
    Optional configuration, set before this script loads:
@@ -15,19 +15,18 @@
 (() => {
   const I18N = window.MelioraA11yI18n;
   const S = window.MelioraA11yState;
-  if (!I18N || !S) return;
+  if (!I18N || !S || window.MelioraA11y) return; // already on this page: one button, one menu
   const {state, apply, KEY, SCALES} = S;
   const LANGS = I18N.order; // English first (the default), then A–Z by English name
   let lang = LANGS.includes(state.lang) ? state.lang : 'en';
   const t = key => (I18N[lang] && I18N[lang][key]) ?? I18N.en[key];
   const save = () => {
     const {openerDisabled, ...rest} = state; // drop the older setting name
-    try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch { /* settings last for this visit only */ }
+    try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch { /* settings last for this page only */ }
   };
   const HIDDEN_KEY = 'meliora.a11y.hidden';
-  const hasMedia = () => Boolean(document.querySelector('video, audio'));
+  const hasMedia = () => Boolean(document.querySelector('video'));
   const CONFIG = window.MelioraA11yConfig || {};
-  const REPO_URL = 'https://github.com/melioradev/meliora-accessibility';
   const SITE_URL = 'https://melioranovotech.com';
   // Accessibility statement link: a URL, or a URL per menu language with a `default`. None = no statement button.
   const statementHref = () => {
@@ -78,13 +77,10 @@
   hideButton.type = 'button';
   hideButton.className = 'a11y-hide';
   fab.append(trigger, hideButton);
-  const skip = document.querySelector(CONFIG.insertAfter || '.skip, .skip-link, a[href="#main"], a[href="#content"]');
-  if (skip) skip.after(fab); else document.body.prepend(fab);
   // Short visible confirmation for changes made with the panel closed; also a live region.
   const toast = document.createElement('p');
   toast.className = 'a11y-toast';
   toast.setAttribute('role', 'status');
-  document.body.append(toast);
   try { fab.hidden = sessionStorage.getItem(HIDDEN_KEY) === '1'; } catch { /* ignore */ }
 
   /* ---------- panel ---------- */
@@ -97,7 +93,19 @@
   live.className = 'a11y-sr';
   live.setAttribute('aria-live', 'polite');
   dialog.append(content, live);
-  document.body.append(dialog);
+
+  /* ---------- on the page ---------- */
+  let home = null; // what the button was put after or into
+  function mount() {
+    if (!fab.isConnected) {
+      const skip = document.querySelector(CONFIG.insertAfter || '.skip, .skip-link, a[href="#main"], a[href="#content"]');
+      if (skip) skip.after(fab); else document.body.prepend(fab);
+      home = skip || document.body;
+    }
+    if (!toast.isConnected) document.body.append(toast);
+    if (!dialog.isConnected) { dialog.close(); document.body.append(dialog); }
+  }
+  mount();
 
   let outlineOpen = false;
   let helpOpen = false;
@@ -144,7 +152,7 @@
           <span class="a11y-stepper" role="group" aria-labelledby="a11y-size-label">
             <button type="button" class="a11y-nav" data-size="-1" aria-label="${esc(t('textSmaller'))}" title="${esc(t('textSmaller'))} (−)" aria-keyshortcuts="- Shift+-"${atMin ? ' aria-disabled="true"' : ''}>${ICONS.minus}</button>
             <span class="a11y-size-value">${pct()}</span>
-            <button type="button" class="a11y-nav" data-size="1" aria-label="${esc(t('textLarger'))}" title="${esc(t('textLarger'))} (+)" aria-keyshortcuts="+ Shift++"${atMax ? ' aria-disabled="true"' : ''}>${ICONS.plus}</button>
+            <button type="button" class="a11y-nav" data-size="1" aria-label="${esc(t('textLarger'))}" title="${esc(t('textLarger'))} (+)" aria-keyshortcuts="Plus Shift+Plus"${atMax ? ' aria-disabled="true"' : ''}>${ICONS.plus}</button>
           </span>
         </li>
         ${toggleRow(3)}${toggleRow(4)}${toggleRow(5)}${toggleRow(6)}
@@ -159,7 +167,7 @@
         <ul>${t('help').map(line => `<li>${esc(line)}</li>`).join('')}<li>${esc(t('srTip'))}</li><li>${esc(t('moveHelp'))}</li></ul>
         <label class="a11y-check"><input type="checkbox" id="a11y-shortcuts-off"${state.shortcutsOff ? ' checked' : ''}> ${esc(t('disableShortcuts'))}</label>
       </details>
-      <p class="a11y-credit">${esc(t('madeBy')).replace('{name}', `<a href="${REPO_URL}" rel="noopener">Meliora Novotech Ltd</a>`)} · <a href="${SITE_URL}" rel="noopener">melioranovotech.com</a></p>`;
+      <p class="a11y-credit">${esc(t('madeBy')).replace('{name}', `<a href="${SITE_URL}" lang="en" rel="noopener">Meliora</a>`)}</p>`;
     if (outlineOpen) fillOutline();
   }
 
@@ -174,21 +182,25 @@
     landmark('header, [role="banner"]', 'lmHeader');
     landmark('nav, [role="navigation"]', 'lmNav');
     landmark('main, [role="main"]', 'lmMain');
-    const main = document.querySelector('main');
-    if (main) main.querySelectorAll('h1, h2, h3').forEach(h => {
+    // A page without a main landmark: every heading in it.
+    (document.querySelector('main, [role="main"]') || document.body).querySelectorAll('h1, h2, h3').forEach(h => {
       if (h.closest('dialog') || !h.getClientRects().length) return;
-      entries.push({el: h, text: h.innerText.replace(/\s+/g, ' ').trim(), level: Number(h.tagName[1])});
+      const text = h.innerText.replace(/\s+/g, ' ').trim() || h.getAttribute('aria-label') || h.querySelector('img[alt]')?.alt;
+      if (text) entries.push({el: h, text, level: Number(h.tagName[1])});
     });
     landmark('footer, [role="contentinfo"]', 'lmFooter');
     list.innerHTML = entries.map((entry, i) => `<li class="lvl-${entry.level}"><a href="#" data-outline="${i}">${esc(entry.text)}</a></li>`).join('');
     entries.forEach((entry, i) => outlineTargets.set(String(i), entry.el));
   }
 
+  function focusOn(el) {
+    if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
+    el.focus({preventScroll: true});
+  }
   function goTo(el) {
     dialog.close();
-    if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
     el.scrollIntoView({block: 'start', behavior: state.motion ? 'auto' : 'smooth'});
-    el.focus({preventScroll: true});
+    focusOn(el);
     opener = null; // focus stays on the chosen destination
   }
 
@@ -204,7 +216,7 @@
     toast.textContent = message;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), Math.max(2500, message.length * 70)); // longer texts stay longer
   }
 
   function refresh(focusSelector) {
@@ -213,11 +225,37 @@
     if (focusSelector) content.querySelector(focusSelector)?.focus();
   }
 
+  // Each video is handled once while an option is on, so a video that is started again, or captions that are changed in
+  // the player, stay as the visitor left them. With the options off, the page's own captions and videos are left alone.
+  let captioned = null, paused = null;
+  const captionTracks = video => [...video.textTracks].filter(track => track.kind === 'captions' || track.kind === 'subtitles');
+  // One track per video: the menu language if the visitor chose one, then the page's language, then the first.
+  function bestTrack(tracks) {
+    for (const code of [state.lang, document.documentElement.lang]) {
+      const base = code && code.toLowerCase().split('-')[0];
+      const match = base && tracks.find(track => track.language.toLowerCase().split('-')[0] === base);
+      if (match) return match;
+    }
+    return tracks[0];
+  }
   function applyMedia() {
-    document.querySelectorAll('video').forEach(video => {
-      for (const track of video.textTracks) if (track.kind === 'captions' || track.kind === 'subtitles') track.mode = state.captions ? 'showing' : 'hidden';
-      if (state.motion && video.autoplay) video.pause();
-    });
+    const videos = document.querySelectorAll('video');
+    if (state.captions) {
+      captioned ??= new WeakSet();
+      for (const video of videos) {
+        const tracks = captionTracks(video);
+        if (!tracks.length || captioned.has(video)) continue;
+        captioned.add(video);
+        if (!tracks.some(track => track.mode === 'showing')) bestTrack(tracks).mode = 'showing';
+      }
+    } else if (captioned) {
+      captioned = null;
+      for (const video of videos) for (const track of captionTracks(video)) if (track.mode === 'showing') track.mode = 'hidden';
+    }
+    if (state.motion) {
+      paused ??= new WeakSet();
+      for (const video of videos) if (video.autoplay && !paused.has(video)) { paused.add(video); video.pause(); }
+    } else paused = null;
   }
 
   /* ---------- word highlight (part of "Highlight focus") ----------
@@ -273,7 +311,7 @@
     window.addEventListener('scroll', clearWord, {passive: true});
   }
 
-  function commit() { apply(state); applyMedia(); save(); if (!state.focus) clearWord(); }
+  function commit() { apply(state); applyMedia(); save(); place(); if (!state.focus) clearWord(); }
 
   function resize(delta) {
     const i = SCALES.indexOf(state.scale);
@@ -287,7 +325,7 @@
     if (n === 7) { if (statementHref()) window.location.href = statementHref(); return; }
     if (n === 0) {
       Object.assign(state, {focus: false, contrast: false, motion: false, links: false, captions: false, scale: 1, shortcutsOff: false, pos: null});
-      commit(); place(); refresh('[data-n="0"]'); announce(t('resetDone'));
+      commit(); refresh('[data-n="0"]'); announce(t('resetDone'));
       return;
     }
     if (n === 2) {
@@ -307,7 +345,7 @@
   function open() {
     if (dialog.open) return;
     opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : trigger;
-    if (fab.hidden) { fab.hidden = false; try { sessionStorage.removeItem(HIDDEN_KEY); } catch { /* ignore */ } }
+    if (fab.hidden) { fab.hidden = false; place(); try { sessionStorage.removeItem(HIDDEN_KEY); } catch { /* ignore */ } }
     toast.classList.remove('show');
     render();
     // Open the panel on the same side of the screen as the button.
@@ -382,14 +420,17 @@
     moveTo(r.left + d[0], r.top + d[1]);
     save();
   });
-  window.addEventListener('resize', place);
+  // The size of the window, or a stylesheet that arrives late, can change both the text size and the button's place.
+  const settle = () => { if (state.scale !== 1) apply(state); place(); };
+  window.addEventListener('resize', settle);
+  window.addEventListener('load', settle);
 
   hideButton.addEventListener('click', () => {
     fab.hidden = true;
     try { sessionStorage.setItem(HIDDEN_KEY, '1'); } catch { /* ignore */ }
-    const main = document.querySelector('main');
-    if (main) main.focus({preventScroll: true});
-    announce(t('buttonHidden'));
+    const main = document.querySelector('main, [role="main"]');
+    if (main) focusOn(main);
+    announce(t(document.querySelector('[data-a11y-open]') ? 'buttonHidden' : 'buttonHiddenNoLink'));
   });
 
   trigger.addEventListener('click', () => {
@@ -438,22 +479,30 @@
     if (event.code === 'NumpadSubtract' || event.code === 'Minus' || event.key === '-') return -1;
     return 0;
   };
-  const typing = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) && !(el.tagName === 'INPUT' && el.type === 'checkbox');
+  const typing = event => {
+    const el = event.composedPath()[0]; // the field itself, also inside a web component
+    return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) && !(el.tagName === 'INPUT' && el.type === 'checkbox');
+  };
 
   // Inside the panel: plain number, + and − keys, and Up/Down arrows.
   dialog.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target.tagName === 'SELECT') return;
+    // A key that is held down must not switch an option on and off many times a second: the page would flash.
+    if (event.repeat && event.key === 'Enter' && event.target.closest('button[data-n]')) { event.preventDefault(); return; }
     const n = digit(event.code);
-    if (n !== null && n <= 7) { event.preventDefault(); activate(n); return; }
+    if (event.shiftKey && (n !== null || event.key !== '+')) return; // + needs Shift on many keyboards
+    if (n !== null && n <= 7) { event.preventDefault(); if (!event.repeat) activate(n); return; }
     const delta = sizeKey(event);
-    if (delta) { event.preventDefault(); resize(delta); return; }
+    if (delta) { event.preventDefault(); event.stopPropagation(); resize(delta); return; }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       const nav = [...content.querySelectorAll('.a11y-nav')];
+      const down = event.key === 'ArrowDown';
       const index = nav.indexOf(document.activeElement);
-      if (index === -1) return;
+      const atTitle = document.activeElement.id === 'a11y-title'; // where focus starts
+      if (index === -1 && !atTitle) return;
       event.preventDefault();
-      nav[(index + (event.key === 'ArrowDown' ? 1 : -1) + nav.length) % nav.length].focus();
+      nav[atTitle ? (down ? 0 : nav.length - 1) : (index + (down ? 1 : -1) + nav.length) % nav.length].focus();
     }
   });
 
@@ -461,19 +510,37 @@
   document.addEventListener('keydown', event => {
     if (state.shortcutsOff || event.ctrlKey || event.metaKey) return;
     if (event.altKey && !event.shiftKey && digit(event.code) === 0) {
+      if (event.code === 'Numpad0' && typing(event)) return; // Alt+0176 and the like type a character on Windows
       event.preventDefault();
+      if (event.repeat) return;
       if (dialog.open) close(); else open();
       return;
     }
-    if (!event.shiftKey || event.altKey || typing(event.target)) return;
+    if (!event.shiftKey || event.altKey || typing(event)) return;
     const m = /^Digit([0-7])$/.exec(event.code);
-    if (m) { event.preventDefault(); activate(Number(m[1])); return; }
+    if (m) { event.preventDefault(); if (!event.repeat) activate(Number(m[1])); return; }
     const delta = sizeKey(event);
     if (delta) { event.preventDefault(); resize(delta); }
   });
 
+  /* ---------- pages that rebuild themselves ----------
+     Single-page apps can replace the page's content or its whole body, add videos later, or overwrite the classes on
+     <html>. Put the menu and the settings back when they do. A button the site removes by itself stays removed. */
+  const inSync = () => {
+    const {classList, style} = document.documentElement;
+    return classList.contains('a11y-focus') === state.focus && classList.contains('a11y-contrast') === state.contrast
+      && classList.contains('a11y-motion-off') === state.motion && classList.contains('a11y-links') === state.links
+      && style.getPropertyValue('--a11y-text-scale') === String(state.scale);
+  };
+  new MutationObserver(() => {
+    if (!document.body) return;
+    if (!toast.isConnected || !dialog.isConnected || (!fab.isConnected && !home.isConnected)) { mount(); place(); }
+    if (state.captions || state.motion) applyMedia();
+  }).observe(document.documentElement, {childList: true, subtree: true});
+  new MutationObserver(() => { if (!inSync()) apply(state); }).observe(document.documentElement, {attributes: true, attributeFilter: ['class', 'style']});
+
   render();
-  place();
+  settle();
   applyMedia();
   window.MelioraA11y = {open, close};
 })();

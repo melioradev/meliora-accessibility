@@ -2,6 +2,7 @@
 /* Settings — applied before first paint.
    Loaded synchronously in <head> so the page never flashes without the visitor's settings. */
 (() => {
+  if (window.MelioraA11yState) return; // already loaded on this page
   const KEY = 'meliora.a11y';
   const SCALES = [1, 1.25, 1.5, 1.75, 2];
   const html = document.documentElement;
@@ -25,12 +26,33 @@
     pos: s.pos && Number.isFinite(s.pos.x) && Number.isFinite(s.pos.y) ? {x: Math.min(1, Math.max(0, s.pos.x)), y: Math.min(1, Math.max(0, s.pos.y))} : null,
   };
 
+  // Text size. A site can size its text with var(--a11y-text-scale) itself. On any other site, <html> gets a font size
+  // here: the one the site gives it, times the scale. `inline` holds that size, and the inline size it replaced.
+  let inline = null;
+  function applyScale(scale) {
+    const {style} = html;
+    if (inline && style.fontSize === inline.ours) style.fontSize = inline.theirs;
+    inline = null;
+    const sizesAt = value => {
+      style.setProperty('--a11y-text-scale', String(value));
+      return [html, document.body || html].map(el => getComputedStyle(el).fontSize);
+    };
+    if (scale !== 1) {
+      const {transition, fontSize: theirs} = style;
+      style.transition = 'none'; // measure the size itself, not a step on the way to it
+      const normal = sizesAt(1);
+      if (String(sizesAt(scale)) === String(normal)) { style.fontSize = `${parseFloat(normal[0]) * scale}px`; inline = {ours: style.fontSize, theirs}; }
+      style.transition = transition;
+    }
+    style.setProperty('--a11y-text-scale', String(scale));
+  }
+
   function apply(next) {
     html.classList.toggle('a11y-focus', next.focus);
     html.classList.toggle('a11y-contrast', next.contrast);
     html.classList.toggle('a11y-motion-off', next.motion);
     html.classList.toggle('a11y-links', next.links);
-    html.style.setProperty('--a11y-text-scale', String(next.scale));
+    applyScale(next.scale);
   }
   apply(state);
   window.MelioraA11yState = {KEY, SCALES, state, apply};

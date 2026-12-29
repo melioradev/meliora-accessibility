@@ -3,7 +3,7 @@
    window.MelioraA11yConfig, when the page sets it, wins over the attributes. data-css="none": load the CSS yourself. */
 (() => {
   const script = document.currentScript;
-  if (!script) return;
+  if (!script || window.MelioraA11yState) return; // no script tag of its own, or already loaded on this page
   const data = script.dataset;
   const config = window.MelioraA11yConfig = window.MelioraA11yConfig || {};
   if (!('statementUrl' in config)) {
