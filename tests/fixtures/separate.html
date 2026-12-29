@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separate files</title>
+<!-- The four files from src/, as in 1.0.0, on a site that sizes its own text and has a statement and a cookie banner. -->
+<link rel="stylesheet" href="/src/meliora-a11y.css">
+<link rel="stylesheet" href="separate.css">
+<script src="/src/meliora-a11y-boot.js"></script>
+<script src="separate.js" defer></script>
+<script src="/src/meliora-a11y-i18n.js" defer></script>
+<script src="/src/meliora-a11y.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<main id="main"><h1>Separate files</h1><p id="text">Text that the site sizes itself.</p></main>
+<footer><button type="button" data-a11y-open>Accessibility menu</button></footer>
+</body>
+</html>

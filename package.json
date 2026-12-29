@@ -1,7 +1,7 @@
 {
   "name": "meliora-accessibility",
-  "version": "1.1.0",
-  "description": "A free, keyboard-first accessibility menu for any website. Ten languages, light and dark themes, no dependencies, no tracking.",
+  "version": "1.2.0",
+  "description": "A free accessibility menu for any website, in one line of code. Keyboard first, ten languages, light and dark themes, no dependencies, no tracking.",
   "keywords": [
     "accessibility",
     "a11y",
@@ -41,8 +41,11 @@
     "CHANGELOG.md"
   ],
   "scripts": {
+    "serve": "node tests/server.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check && node --check src/meliora-a11y-boot.js && node --check src/meliora-a11y-i18n.js && node --check src/meliora-a11y.js && node --check dist/meliora-a11y.js",
+    "check": "node scripts/build.mjs --check && node --check src/meliora-a11y-boot.js && node --check src/meliora-a11y-i18n.js && node --check src/meliora-a11y.js && node --check dist/meliora-a11y.js && node --check docs/page.js && node --check docs/snippet.js && node --check tests/server.mjs",
+    "test": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
     "prepublishOnly": "npm run check"
   },
   "devDependencies": {

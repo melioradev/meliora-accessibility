@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plain page</title>
+<!-- A site that knows nothing about the menu: no custom properties, no reset, no root font size, no <main>, no skip link. -->
+<script src="/dist/meliora-a11y.js"></script>
+<link rel="stylesheet" href="plain.css">
+</head>
+<body>
+<h1>Plain page</h1>
+<p id="text">Some text, <a href="#part-two">a link</a> and <button type="button" id="button">a button</button>.</p>
+<p id="fade">This line fades in.</p>
+<h2 id="part-two">Part two</h2>
+<h2 id="logo"><img src="/docs/favicon.png" alt="Picture heading" width="32" height="32"></h2>
+<h3></h3>
+<p><label for="field">Field</label> <input id="field"></p>
+<video id="with-default" width="160" height="90" aria-label="Video that shows its captions"><track kind="captions" srclang="en" label="English" src="captions.vtt"></video>
+<video id="two-tracks" width="160" height="90" aria-label="Video in two languages"><track kind="subtitles" srclang="fr" label="Français" src="captions.vtt"><track kind="captions" srclang="en" label="English" src="captions.vtt"></video>
+<script src="plain.js"></script>
+</body>
+</html>

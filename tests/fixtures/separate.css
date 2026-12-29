@@ -1,0 +1,1 @@
+html { font-size: calc(100% * var(--a11y-text-scale, 1)); }
