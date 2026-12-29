@@ -195,8 +195,33 @@ test('Highlight focus: a ring in two colors, also on a site without custom prope
     expect(look.outline, selector).toEqual(['solid', '5px', 'rgb(21, 23, 63)']);
     // WebKit draws no box-shadow on a control with the system's own look: the second color has to come from the filter.
     if (browserName === 'webkit' && systemLook) for (const side of ['2px 0px', '-2px 0px', '0px 2px', '0px -2px']) expect(look.filter, selector).toContain(`drop-shadow(rgb(255, 255, 255) ${side} 0px)`);
-    else expect(look.shadow, selector).toContain('rgb(255, 255, 255) 0px 0px 0px 4px');
+    else {
+      expect(look.shadow, selector).toContain('rgb(255, 255, 255) 0px 0px 0px 4px');
+      expect(look.filter, selector).toBe('none');
+    }
   }
+});
+
+test('Highlight focus never smears the text of a control without a background', async ({page}) => {
+  await visit(page, PLAIN);
+  await page.keyboard.press('Shift+Digit1');
+  await expect(html(page)).toHaveClass('a11y-focus');
+  const filters = await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('body { background: #0b0d22; } .clear { background: none; border: 1px solid #fff; color: #fff; } .fade { transition: box-shadow .3s; } .glass { background: rgb(255 255 255 / .1); }');
+    document.adoptedStyleSheets = [sheet];
+    const out = {};
+    for (const [tag, name] of [['button', 'clear'], ['button', 'clear fade'], ['button', 'clear glass'], ['input', 'clear'], ['textarea', 'clear'], ['select', 'clear']]) {
+      const el = document.createElement(tag);
+      el.className = name;
+      if (tag === 'button') el.textContent = 'Read more'; else if (tag === 'select') el.add(new Option('Read more')); else el.value = 'Read more';
+      document.body.append(el);
+      el.focus();
+      out[`${tag}.${name}`] = `${el.matches(':focus')} ${getComputedStyle(el).filter}`;
+    }
+    return out;
+  });
+  for (const [name, filter] of Object.entries(filters)) expect(filter, name).toBe('true none');
 });
 
 test('Highlight focus marks the word under the mouse', async ({page}) => {

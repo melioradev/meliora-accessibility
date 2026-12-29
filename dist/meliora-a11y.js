@@ -601,7 +601,20 @@ window.MelioraA11yI18n = {
     window.addEventListener('scroll', clearWord, {passive: true});
   }
 
-  function commit() { apply(state); applyMedia(); save(); place(); if (!state.focus) clearWord(); }
+  /* ---------- Highlight focus: the second color of the ring ----------
+     WebKit (Safari) draws no box-shadow on a form control that has the system's own look. Mark that control, so the
+     stylesheet can use a filter there. A filter also colors the letters of a control you can see through, which would make
+     them unreadable, so only a control with a solid background, or without text, is marked. */
+  function markRing() {
+    const el = document.activeElement;
+    if (!state.focus || !el?.matches('button, input, select, textarea') || matchMedia('(forced-colors: active)').matches) return;
+    const {boxShadow, backgroundColor} = getComputedStyle(el);
+    const fadingIn = el.getAnimations().some(a => a.transitionProperty === 'box-shadow');
+    const solid = !/rgba|transparent|\//.test(backgroundColor) || /^(checkbox|radio|range)$/.test(el.type);
+    el.toggleAttribute('data-a11y-ring', boxShadow === 'none' && !fadingIn && solid);
+  }
+  document.addEventListener('focusin', markRing);
+  function commit() { apply(state); applyMedia(); save(); place(); markRing(); if (!state.focus) clearWord(); }
 
   function resize(delta) {
     const i = SCALES.indexOf(state.scale);
@@ -831,6 +844,7 @@ window.MelioraA11yI18n = {
 
   render();
   settle();
+  markRing();
   applyMedia();
   window.MelioraA11y = {open, close};
 })();

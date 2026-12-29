@@ -150,11 +150,9 @@ dialog.a11y-panel::backdrop { background: transparent; }  /* no dimming / shadow
 html.a11y-focus :focus, html.a11y-focus :focus-visible {
   outline: 5px solid var(--ink, #15173f) !important; outline-offset: 4px !important; box-shadow: 0 0 0 4px var(--surface, #fff) !important;
 }
-/* Safari doesn't draw a box-shadow on a form control that has the system's own look: there the second color is a filter. */
-@supports (-webkit-nbsp-mode: space) {
-  html.a11y-focus :is(button, input, select, textarea):focus {
-    filter: drop-shadow(2px 0 var(--surface, #fff)) drop-shadow(-2px 0 var(--surface, #fff)) drop-shadow(0 2px var(--surface, #fff)) drop-shadow(0 -2px var(--surface, #fff)) !important;
-  }
+/* A control on which the browser draws no box-shadow (marked by meliora-a11y.js) gets the second color from a filter. */
+html.a11y-focus [data-a11y-ring]:focus {
+  filter: drop-shadow(2px 0 var(--surface, #fff)) drop-shadow(-2px 0 var(--surface, #fff)) drop-shadow(0 2px var(--surface, #fff)) drop-shadow(0 -2px var(--surface, #fff)) !important;
 }
 /* …and marks the word under the mouse like a highlighter pen (set by meliora-a11y.js). Dark text on pale yellow: 14:1. */
 ::highlight(a11y-word) { background-color: #ffe98a; color: #15173f; }
