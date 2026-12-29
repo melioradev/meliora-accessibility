@@ -12,11 +12,14 @@ html.a11y-contrast { --code: #000; --code-ink: #fff; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: var(--ink); background: var(--paper); }
+/* Large text or a wide font on a narrow screen: a long word breaks instead of sticking out. */
+.top, main, .bottom { overflow-wrap: anywhere; }
+main { container-type: inline-size; } /* its breakpoint follows the text size */
 .wrap { width: min(70rem, 100% - min(3rem, 10vw)); margin-inline: auto; }
 h1, h2, h3 { margin: 0 0 .75rem; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
 h2 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem); }
 h3 { font-size: 1.125rem; }
-p { margin: 0 0 1rem; overflow-wrap: break-word; }
+p { margin: 0 0 1rem; }
 a { color: var(--brand); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 [tabindex="-1"]:focus { outline: none; }
@@ -24,7 +27,8 @@ main > section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
 .intro { max-width: 46rem; color: var(--muted); }
 .hint { margin: 0; color: var(--muted); font-size: 1rem; }
 code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-p code, li code { padding: .1em .35em; border-radius: .3em; background: var(--tint); font-size: .9em; overflow-wrap: anywhere; }
+p code, li code { padding: .1em .35em; border-radius: .3em; background: var(--tint); font-size: .9em; }
+@container (max-width: 14em) { p code, li code { padding-inline: 0; } } /* Safari lets a broken word run past its line by this padding */
 kbd {
   display: inline-block; min-width: 1.6em; padding: .05em .4em; border: 1px solid var(--field-border); border-radius: .3em;
   background: var(--surface); color: var(--ink); font: 600 .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center;
@@ -53,13 +57,13 @@ kbd {
 
 .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 4rem; }
 main > .hero { padding-block: clamp(1rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3rem); }
-.hero h1 { overflow-wrap: anywhere; hyphens: auto; font-size: clamp(1.8rem, 1.1rem + 3.6vw, 3.4rem); font-weight: 750; line-height: 1.1; letter-spacing: -.03em; }
+.hero h1 { hyphens: auto; font-size: clamp(1.8rem, 1.1rem + 3.6vw, 3.4rem); font-weight: 750; line-height: 1.1; letter-spacing: -.03em; }
 .lead { max-width: 36rem; color: var(--muted); font-size: clamp(1.0625rem, 1rem + .4vw, 1.25rem); }
 .facts { margin: 0; font-weight: 600; }
 .hero > .actions { align-content: start; }
 .hero > .actions .hint { flex-basis: 100%; }
-@media (min-width: 58em) {
-  .hero { grid-template: "text live" auto "actions live" 1fr / minmax(0, 1fr) minmax(0, 29rem); }
+@container (min-width: 54em) {
+  main > .hero { grid-template: "text live" auto "actions live" 1fr / minmax(0, 1fr) minmax(0, 29rem); }
   .hero-text { grid-area: text; }
   .hero > .actions { grid-area: actions; }
   .live { grid-area: live; }
@@ -84,7 +88,7 @@ main > .hero { padding-block: clamp(1rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3rem); }
 @media (forced-colors: active) { .tile[aria-pressed="true"] { border-width: 4px; } }
 .sample { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem; border-radius: .6rem; background: var(--tint); }
 html.a11y-contrast .sample { border: 1px solid #000; }
-.sample p { margin: 0; overflow-wrap: anywhere; }
+.sample p { margin: 0; }
 .spinner { width: 2.5rem; height: 2.5rem; border: 4px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .live .text-button { margin-top: .5rem; }
@@ -112,7 +116,7 @@ html.a11y-contrast .sample { border: 1px solid #000; }
 .install input { width: 100%; min-height: 2.75rem; margin-bottom: .5rem; padding: .5rem .8rem; border: 1.5px solid var(--field-border); border-radius: .5rem; background: var(--surface); color: var(--ink); font: inherit; }
 .install input::placeholder { color: var(--muted); opacity: 1; }
 .output { min-width: 0; }
-pre { margin: 0 0 1rem; padding: 1.1rem 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: .75rem; background: var(--code); color: var(--code-ink); font-size: .9375rem; line-height: 1.6; }
+pre { margin: 0 0 1rem; padding: 1.1rem 1.25rem; white-space: pre-wrap; border-radius: .75rem; background: var(--code); color: var(--code-ink); font-size: .9375rem; line-height: 1.6; }
 .notes { display: grid; gap: .6rem; margin: 0 0 1rem; padding-inline-start: 1.25rem; }
 
 /* ---------- the end ---------- */

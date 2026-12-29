@@ -23,6 +23,13 @@ const size = page => page.locator('#a11y-panel .a11y-size-value');
 const fontSize = locator => locator.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
 const settings = (page, value) => page.addInitScript(v => { if (!localStorage.getItem('meliora.a11y')) localStorage.setItem('meliora.a11y', JSON.stringify(v)); }, value);
 
+// Every computer has other fonts. This one is as wide everywhere: any monospace font with some space between the letters.
+const wideFont = page => page.addInitScript(() => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync('* { font-family: monospace, monospace !important; letter-spacing: .06em !important; }');
+  document.adoptedStyleSheets = [sheet];
+});
+
 async function visit(page, url = '/') {
   await page.goto(url);
   await page.waitForLoadState('load');
@@ -48,6 +55,8 @@ test.beforeEach(async ({page}) => {
 });
 // WebKit reports a style-src-attr violation for every <select> under a strict CSP, also for one written in plain HTML.
 const webkitSelect = (browserName, report) => browserName === 'webkit' && report === 'style-src-attr inline SELECT';
+// When a test fails in WebKit, Playwright's own picture of the page adds an inline <style>, so that test also reports
+// "style-src-elem inline #document" here. Look at the first error; this one goes away with it.
 test.afterEach(async ({page, browserName}) => {
   expect(page.__errors).toEqual([]);
   const csp = await page.evaluate(() => window.__csp || []).catch(() => []);
@@ -174,17 +183,19 @@ test('settings are kept for the next page; Reset all clears them', async ({page}
   await expect(toast(page)).toHaveText('All settings reset');
 });
 
-test('Highlight focus: a ring in two colors, also on a site without custom properties', async ({page}) => {
-  for (const [url, selector] of [['/', '#snippet-copy'], [PLAIN, '#button']]) {
+test('Highlight focus: a ring in two colors, also on a site without custom properties', async ({page, browserName}) => {
+  for (const [url, selector, systemLook] of [['/', '#snippet-copy'], [PLAIN, 'a'], [PLAIN, '#button', true], [PLAIN, '#field', true], [PLAIN, '#list', true], [PLAIN, '#check', true]]) {
     await visit(page, url);
     await page.evaluate(() => { document.documentElement.classList.contains('a11y-focus') || window.MelioraA11y.open(); });
     if (await panel(page).isVisible()) { await page.keyboard.press('1'); await page.keyboard.press('Escape'); }
-    const button = page.locator(selector);
-    await button.click();
-    await button.focus();
-    const look = await button.evaluate(el => { const c = getComputedStyle(el); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow]; });
-    expect(look.slice(0, 3)).toEqual(['solid', '5px', 'rgb(21, 23, 63)']);
-    expect(look[3]).toContain('rgb(255, 255, 255) 0px 0px 0px 4px');
+    const control = page.locator(selector).first();
+    if (/copy|button/.test(selector)) await control.click();
+    await control.focus();
+    const look = await control.evaluate(el => { const c = getComputedStyle(el); return {outline: [c.outlineStyle, c.outlineWidth, c.outlineColor], shadow: c.boxShadow, filter: c.filter}; });
+    expect(look.outline, selector).toEqual(['solid', '5px', 'rgb(21, 23, 63)']);
+    // WebKit draws no box-shadow on a control with the system's own look: the second color has to come from the filter.
+    if (browserName === 'webkit' && systemLook) for (const side of ['2px 0px', '-2px 0px', '0px 2px', '0px -2px']) expect(look.filter, selector).toContain(`drop-shadow(rgb(255, 255, 255) ${side} 0px)`);
+    else expect(look.shadow, selector).toContain('rgb(255, 255, 255) 0px 0px 0px 4px');
   }
 });
 
@@ -374,17 +385,22 @@ for (const code of ['he', 'ar']) {
 
 /* ---------- narrow screens, large text, forced colors ---------- */
 
-for (const [width, scale] of [[320, 1], [320, 2], [375, 1.5], [375, 2], [1280, 2]]) {
-  test(`reflow: nothing cut off at ${width}px and ${scale * 100}% text`, async ({page}) => {
+for (const wide of [false, true]) for (const [width, scale] of [[320, 1], [320, 2], [375, 1.5], [375, 2], [1280, 2]]) {
+  test(`reflow: nothing cut off at ${width}px and ${scale * 100}% text${wide ? ', in a wide font' : ''}`, async ({page}) => {
     await page.setViewportSize({width, height: 800});
+    if (wide) await wideFont(page);
     await settings(page, {scale});
     await visit(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.top, main, .bottom, :is(.top, main, .bottom) :not(input)')]
+      .filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1).map(el => `${el.tagName}.${el.className} "${el.textContent.trim().slice(0, 30)}"`));
+    expect(cut).toEqual([]);
+    expect(await page.locator('.hero-text').evaluate(el => el.clientWidth / document.documentElement.clientWidth), 'room for the first words').toBeGreaterThan(.35);
     for (const url of ['/', PLAIN]) {
       await visit(page, url);
       await open(page);
       await page.keyboard.press('2');
-      for (const code of ['en', 'de', 'he', 'ru']) {
+      for (const code of Object.keys(CREDIT)) {
         await page.selectOption('#a11y-lang', code);
         const wrong = await panel(page).evaluate(dialog => {
           const box = dialog.getBoundingClientRect(), out = [];
